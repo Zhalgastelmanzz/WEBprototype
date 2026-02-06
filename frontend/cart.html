@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина — CROWN</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+  <style>
+    .cart-item-img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">CROWN</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Каталог</a></li>
+        <li class="nav-item"><a class="nav-link active" href="cart.html">Корзина</a></li>
+        <li class="nav-item"><a class="nav-link" href="profile.html">Профиль</a></li>
+        <li class="nav-item"><a class="nav-link d-none" href="#" id="logoutLink">Выйти</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-5">
+  <h1 class="mb-4">Корзина</h1>
+
+  <div id="cartEmpty" class="text-center py-5 d-none">
+    <h4>Корзина пуста</h4>
+    <a href="index.html" class="btn btn-outline-primary mt-3">Перейти в каталог</a>
+  </div>
+
+  <div id="cartContent" class="d-none">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th style="width:100px"></th>
+            <th>Игра</th>
+            <th class="text-center">Цена</th>
+            <th class="text-center">Кол-во</th>
+            <th class="text-end">Сумма</th>
+            <th style="width:60px"></th>
+          </tr>
+        </thead>
+        <tbody id="cartItems"></tbody>
+      </table>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span>Итого товаров:</span>
+          <span id="totalItems">0</span>
+        </div>
+        <div class="d-flex justify-content-between fw-bold fs-5">
+          <span>К оплате:</span>
+          <span id="totalPrice">0 ₸</span>
+        </div>
+        <button id="checkoutBtn" class="btn btn-success w-100 mt-4 py-3 fs-5">
+          Оформить заказ
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+// Загрузка корзины
+async function loadCart() {
+  const cartItems = document.getElementById('cartItems');
+  const cartContent = document.getElementById('cartContent');
+  const cartEmpty = document.getElementById('cartEmpty');
+  const totalItemsEl = document.getElementById('totalItems');
+  const totalPriceEl = document.getElementById('totalPrice');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+
+  try {
+    const cart = await apiRequest('/cart');
+
+    if (!cart || !cart.items || cart.items.length === 0) {
+      cartContent.classList.add('d-none');
+      cartEmpty.classList.remove('d-none');
+      return;
+    }
+
+    cartContent.classList.remove('d-none');
+    cartEmpty.classList.add('d-none');
+
+    let totalItems = 0;
+    let totalPrice = 0;
+
+    cartItems.innerHTML = cart.items.map(item => {
+      const game = item.game;
+      const sum = item.quantity * game.price;
+      totalItems += item.quantity;
+      totalPrice += sum;
+
+      return `
+        <tr>
+          <td>
+            <img src="${game.image || 'https://via.placeholder.com/80?text=' + encodeURIComponent(game.name)}" 
+                 class="cart-item-img" alt="${game.name}">
+          </td>
+          <td>${game.name}</td>
+          <td class="text-center">${game.price} ₸</td>
+          <td class="text-center">${item.quantity}</td>
+          <td class="text-end fw-bold">${sum} ₸</td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger remove-item" data-id="${game._id}">
+              ×
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    totalItemsEl.textContent = totalItems;
+    totalPriceEl.textContent = totalPrice + ' ₸';
+
+    // Удаление товара
+    document.querySelectorAll('.remove-item').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        try {
+          await apiRequest(`/cart/remove/${id}`, 'DELETE');
+          loadCart(); // перезагрузка
+          showAlert('Товар удалён');
+        } catch (err) {
+          showAlert(err.message, 'danger');
+        }
+      });
+    });
+
+    // Оформление заказа (можно просто очистить корзину для простоты)
+    checkoutBtn.addEventListener('click', async () => {
+      try {
+        await apiRequest('/orders', 'POST', { /* можно передать данные заказа, если нужно */ });
+        showAlert('Заказ оформлен! Спасибо за покупку.', 'success');
+        loadCart(); // обновит → покажет пустую корзину
+      } catch (err) {
+        showAlert(err.message, 'danger');
+      }
+    });
+
+  } catch (err) {
+    showAlert('Не удалось загрузить корзину: ' + err.message, 'danger');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadCart);
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+/* ==============================================
+   Основные переменные (цвета, шрифты)
+============================================== */
+:root {
+  --bg-main:       #f8f9fc;
+  --bg-card:       #ffffff;
+  --text-primary:  #1a1a2e;
+  --text-secondary:#4a4a68;
+  --accent:        #6366f1;        /* индиго-фиолетовый */
+  --accent-hover:  #4f46e5;
+  --success:       #10b981;
+  --success-hover: #059669;
+  --danger:        #ef4444;
+  --gray-light:    #e5e7eb;
+  --gray-medium:   #9ca3af;
+  --shadow-sm:     0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --shadow-md:     0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+  --radius:        12px;
+  --transition:    all 0.22s ease;
+}
+
+/* Базовые стили */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+a {
+  text-decoration: none;
+  color: var(--accent);
+  transition: var(--transition);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+/* Навбар */
+.navbar {
+  background: linear-gradient(135deg, #1e293b 0%, #111827 100%) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  padding: 1rem 0;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #c7d2fe !important;
+}
+
+.nav-link {
+  color: #cbd5e1 !important;
+  font-weight: 500;
+  margin: 0 0.75rem;
+  transition: var(--transition);
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #e0e7ff !important;
+}
+
+/* Контейнер и карточки */
+.container {
+  max-width: 1200px;
+}
+
+.card {
+  border: none;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+}
+
+.card-img-top {
+  height: 200px;
+  object-fit: cover;
+  border-bottom: 1px solid var(--gray-light);
+}
+
+.card-title {
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.card-text {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* Кнопки */
+.btn {
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 0.65rem 1.25rem;
+  transition: var(--transition);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.btn-success {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.btn-success:hover {
+  background: var(--success-hover);
+  border-color: var(--success-hover);
+}
+
+.btn-outline-danger {
+  transition: var(--transition);
+}
+
+.btn-outline-danger:hover {
+  background: var(--danger);
+  color: white;
+}
+
+/* Формы */
+.form-control {
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  padding: 0.75rem 1rem;
+  transition: var(--transition);
+}
+
+.form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* Корзина */
+.table {
+  background: white;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.table th {
+  background: #f1f5f9;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+/* Профиль */
+.avatar-circle {
+  width: 110px;
+  height: 110px;
+  background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 100%);
+  color: white;
+  font-size: 3.2rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  box-shadow: 0 6px 16px rgba(99,102,241,0.3);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .card-img-top { height: 180px; }
+  .navbar-brand { font-size: 1.35rem; }
+}
+
+/* Анимация появления */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
